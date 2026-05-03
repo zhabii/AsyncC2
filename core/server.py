@@ -2,9 +2,8 @@ import selectors
 import socket
 import ssl
 import sys
-from typing import Optional
-import threading
-import uuid
+
+from .client_pool import add_client, remove_client
 
 selector = selectors.DefaultSelector()
 
@@ -12,47 +11,14 @@ SERVER_ADDR = sys.argv[1] if len(sys.argv) > 1 else "127.0.0.1"
 SERVER_PORT = int(sys.argv[2]) if len(sys.argv) > 2 else 5000
 
 # TLS
-KEY_PATH = "./certs/server.key"
-CERT_PATH = "./certs/server.crt"
+KEY_PATH = "../certs/server.key"
+CERT_PATH = "../certs/server.crt"
 
 context = ssl.create_default_context(ssl.Purpose.CLIENT_AUTH)
 context.load_cert_chain(CERT_PATH, KEY_PATH)
 
-clients = {}  # id -> socket
-clients_lock = threading.Lock()
 
-
-def add_client(sock):
-    with clients_lock:
-        while True:
-            client_id = str(uuid.uuid4())[:8]
-            if client_id not in clients:
-                clients[sock] = client_id
-                return
-
-
-def list_clients():
-    if not clients:
-        return "[*] No clients available"
-    with clients_lock:
-        result = []
-        for cid, sock in clients.items():
-            try:
-                result.append(f"{cid} -> {sock.getpeername()}")
-            except Exception as e:
-                result.append(f"{cid} -> Disconnected")
-        return result
-
-
-def remove_client(client_id):
-    with clients_lock:
-        if client_id not in clients:
-            print("[*] No client with uuid %s" % client_id)
-            return
-        clients.pop(client_id)
-        print("[*] Client with uuid %s removed" % client_id)
-
-
+# подключение к клиенту
 def service_connection(sock):
     try:
         data = sock.recv(1024)
@@ -64,7 +30,7 @@ def service_connection(sock):
 
     except Exception as e:
         print(f"[!] Client error: {e}")
-        clients.discard(sock)
+        # clients.discard(sock)
         selector.unregister(sock)
         sock.close()
 
@@ -75,7 +41,7 @@ def handle_tls(sock):
         print("[+] TLS established")
 
         # add to client pool
-        clients.add(sock)
+        add_client(sock)
 
         selector.modify(
             sock,
