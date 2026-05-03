@@ -3,7 +3,7 @@ import socket
 import ssl
 import sys
 
-from core.client_pool import add_client, remove_client_by_sock
+from core.client_pool import add_client, remove_client_by_sock, list_clients
 from config import settings
 
 selector = selectors.DefaultSelector()
@@ -123,26 +123,3 @@ def run_server():
 
 if __name__ == "__main__":
     run_server()
-
-
-# '''
-#
-#
-# # wrap tls
-#         with context.wrap_socket(server, server_side=True) as secure_server:
-#
-#             client_socket, addr = secure_server.accept()
-#             print("[*] Client %s:%s connected" % (addr[0], addr[1]))
-#
-#             while True:
-#                 # get prompt
-#                 prompt = client_socket.recv(1024).decode()
-#                 print(prompt, end="")
-#
-#                 # # enter commands
-#                 # cmd = input()
-#                 # client_socket.send(cmd.encode())
-#                 # resp = client_socket.recv(1024).decode()
-#                 # print(resp, end="")
-#
-# '''
