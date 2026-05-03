@@ -11,8 +11,8 @@ SERVER_ADDR = sys.argv[1] if len(sys.argv) > 1 else "127.0.0.1"
 SERVER_PORT = int(sys.argv[2]) if len(sys.argv) > 2 else 5000
 
 # TLS
-KEY_PATH = "../certs/server.key"
-CERT_PATH = "../certs/server.crt"
+KEY_PATH = "../../certs/server.key"
+CERT_PATH = "../../certs/server.crt"
 
 context = ssl.create_default_context(ssl.Purpose.CLIENT_AUTH)
 context.load_cert_chain(CERT_PATH, KEY_PATH)
