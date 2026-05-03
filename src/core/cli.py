@@ -38,6 +38,15 @@ def select_client(cmd: str) -> Optional[dict]:
         print(f"[!] Error: {e}")
 
 
+def unselect_client():
+    global selected_client_id
+    if selected_client_id:
+        print(f"[*] Client {selected_client_id} unselected")
+        selected_client_id = None
+        return
+    print(f"[*] No client selected")
+
+
 def get_clients():
     clients = list_clients()
     if not clients:
@@ -81,6 +90,9 @@ def run_cli_menu():
 
         if cmd.startswith("select"):
             select_client(cmd)
+
+        if cmd.startswith("unselect"):
+            unselect_client()
 
 
 # test
