@@ -3,6 +3,8 @@ import socket
 import ssl
 import sys
 from typing import Optional
+import threading
+import uuid
 
 selector = selectors.DefaultSelector()
 
@@ -16,7 +18,39 @@ CERT_PATH = "./certs/server.crt"
 context = ssl.create_default_context(ssl.Purpose.CLIENT_AUTH)
 context.load_cert_chain(CERT_PATH, KEY_PATH)
 
-clients = set()
+clients = {}  # id -> socket
+clients_lock = threading.Lock()
+
+
+def add_client(sock):
+    with clients_lock:
+        while True:
+            client_id = str(uuid.uuid4())[:8]
+            if client_id not in clients:
+                clients[sock] = client_id
+                return
+
+
+def list_clients():
+    if not clients:
+        return "[*] No clients available"
+    with clients_lock:
+        result = []
+        for cid, sock in clients.items():
+            try:
+                result.append(f"{cid} -> {sock.getpeername()}")
+            except Exception as e:
+                result.append(f"{cid} -> Disconnected")
+        return result
+
+
+def remove_client(client_id):
+    with clients_lock:
+        if client_id not in clients:
+            print("[*] No client with uuid %s" % client_id)
+            return
+        clients.pop(client_id)
+        print("[*] Client with uuid %s removed" % client_id)
 
 
 def service_connection(sock):
