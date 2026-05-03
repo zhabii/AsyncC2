@@ -1,3 +1,13 @@
+from core.client_pool import list_clients
+
+def get_clients():
+    clients = list_clients()
+    if clients:
+        return clients
+    else:
+        return "[*] No clients found"
+
+
 def get_help():
     help_text = """
     Options:
@@ -9,22 +19,22 @@ def get_help():
     return help_text
 
 
-from .client_pool import list_clients
-
-
-def run_menu():
+def run_cli_menu():
     switcher = {
         "help": get_help,
-        "list": list_clients,
+        "list": get_clients,
     }
 
     while True:
         cmd = input("[cli] > ").strip()
         if cmd == "quit":
             break
-        print(switcher.get(cmd)())
+
+        func = switcher.get(cmd)
+        if func:
+            print(func())
 
 
 # test
 if __name__ == "__main__":
-    run_menu()
+    run_cli_menu()
