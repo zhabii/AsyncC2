@@ -3,7 +3,7 @@ import threading
 import uuid
 from typing import Optional
 
-clients = {}  # id -> {socket, remote addr}
+clients = {}  # {id -> {socket, {host, port}}}
 clients_lock = threading.Lock()
 
 
@@ -28,7 +28,7 @@ def list_clients() -> dict:
         return clients.copy()
 
 
-def get_client_by_id(client_id: str) -> Optional[socket.socket]:
+def get_client_by_id(client_id: str) -> Optional[dict]:
     with clients_lock:
         return clients.get(client_id)
 

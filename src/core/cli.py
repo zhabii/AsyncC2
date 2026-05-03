@@ -1,17 +1,41 @@
-from core.client_pool import list_clients
+import shlex
+from typing import Optional
 
-selected_client = None
+from core.client_pool import list_clients, get_client_by_id
+
+selected_client_id = None
 
 
 def get_prompt():
-    global selected_client
-    if selected_client:
-        return f"[cli:{selected_client}] > "
+    global selected_client_id
+    if selected_client_id:
+        return f"[cli:{selected_client_id}] > "
     return "[cli] > "
 
 
-def select_client():
-    global selected_client
+def select_client(cmd: str) -> Optional[dict]:
+    global selected_client_id
+
+    try:
+        cmd_args = shlex.split(cmd)
+
+        if len(cmd_args) != 2:
+            print("[!] Usage: select [client_id]")
+            return None
+
+        client_id = cmd_args[1]
+        client = get_client_by_id(client_id)
+
+        if not client:
+            print("[!] No such client")
+            return None
+
+        selected_client_id = client_id
+        print(f"[*] Client {client_id} selected")
+        return client
+
+    except Exception as e:
+        print(f"[!] Error: {e}")
 
 
 def get_clients():
@@ -45,12 +69,18 @@ def run_cli_menu():
 
     while True:
         cmd = input(get_prompt()).strip()
+
         if cmd == "quit":
             break
 
-        func = switcher.get(cmd)
-        if func:
-            print(func())
+        if cmd == "list":
+            print(get_clients())
+
+        if cmd == "help":
+            print(get_help())
+
+        if cmd.startswith("select"):
+            select_client(cmd)
 
 
 # test
