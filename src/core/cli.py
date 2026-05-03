@@ -10,12 +10,20 @@ def get_prompt():
     return "[cli] > "
 
 
+def select_client():
+    global selected_client
+
+
 def get_clients():
     clients = list_clients()
-    if clients:
-        return clients
-    else:
+    if not clients:
         return "[*] No clients found"
+
+    result = []
+    for cid, data in clients.items():
+        result.append(f"{cid} -> {data.get('address')}")
+
+    return "\n".join(result)
 
 
 def get_help():
@@ -36,7 +44,7 @@ def run_cli_menu():
     }
 
     while True:
-        cmd = input("[cli] > ").strip()
+        cmd = input(get_prompt()).strip()
         if cmd == "quit":
             break
 

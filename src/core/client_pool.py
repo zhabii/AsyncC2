@@ -23,16 +23,9 @@ def add_client(sock) -> str:
                 return client_id
 
 
-def list_clients() -> Optional[str]:
+def list_clients() -> dict:
     with clients_lock:
-        if not clients:
-            return None
-
-        result = []
-        for cid, data in clients.items():
-            result.append(f"{cid} -> {data.get('address')}")
-
-        return "\n".join(result)
+        return clients.copy()
 
 
 def get_client_by_id(client_id: str) -> Optional[socket.socket]:
