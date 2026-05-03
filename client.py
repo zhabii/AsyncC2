@@ -13,6 +13,7 @@ context = ssl.create_default_context(capath="./certs")
 context.check_hostname = False
 context.verify_mode = ssl.CERT_NONE
 
+
 def run_client():
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as client:
         client.connect((SERVER_ADDR, SERVER_PORT))
@@ -25,7 +26,7 @@ def run_client():
             while True:
                 # send prompt
                 prompt = f"{os.getlogin()}:{os.getcwd()}> "
-                secure_client.send(prompt.encode())
+                # secure_client.send(prompt.encode())
 
                 cmd = secure_client.recv(4096).decode("utf-8").strip()
 
