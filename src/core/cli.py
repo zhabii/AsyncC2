@@ -1,5 +1,15 @@
 from core.client_pool import list_clients
 
+selected_client = None
+
+
+def get_prompt():
+    global selected_client
+    if selected_client:
+        return f"[cli:{selected_client}] > "
+    return "[cli] > "
+
+
 def get_clients():
     clients = list_clients()
     if clients:
