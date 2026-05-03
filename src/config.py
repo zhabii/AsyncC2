@@ -1,7 +1,7 @@
 import pathlib
 from dataclasses import dataclass, field
 
-BASE_DIR = pathlib.Path(__file__).resolve().parent
+BASE_DIR = pathlib.Path(__file__).resolve().parent.parent
 
 
 @dataclass
