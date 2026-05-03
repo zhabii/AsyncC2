@@ -27,14 +27,12 @@ def list_clients() -> Optional[str]:
     with clients_lock:
         if not clients:
             return None
-        with clients_lock:
-            result = []
-            for cid, sock in clients.items():
-                try:
-                    result.append(f"{cid} -> {sock.getpeername()}")
-                except Exception as e:
-                    result.append(f"{cid} -> Disconnected")
-            return "\n".join(result)
+
+        result = []
+        for cid, data in clients.items():
+            result.append(f"{cid} -> {data.get('address')}")
+
+        return "\n".join(result)
 
 
 def get_client_by_id(client_id: str) -> Optional[socket.socket]:
