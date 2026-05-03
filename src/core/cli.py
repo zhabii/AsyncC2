@@ -2,6 +2,7 @@ import shlex
 from typing import Optional
 
 from core.client_pool import list_clients, get_client_by_id
+from core.shell import open_shell
 
 selected_client_id = None
 
@@ -13,6 +14,25 @@ def get_prompt():
     return "[cli] > "
 
 
+def get_shell():
+    if not selected_client_id:
+        print("[!] No client selected")
+        return None
+
+    client = get_client_by_id(selected_client_id)
+    client_sock = client["sock"]
+
+    try:
+        print(
+            f"[*] Starting shell with client {selected_client_id}. Type 'quit' to exit"
+        )
+        open_shell(client_sock)
+    except KeyboardInterrupt:
+        print("[*] Keyboard interrupt")
+    except Exception as e:
+        print(f"[!] Error: {e}")
+
+
 def select_client(cmd: str) -> Optional[dict]:
     global selected_client_id
 
@@ -20,7 +40,7 @@ def select_client(cmd: str) -> Optional[dict]:
         cmd_args = shlex.split(cmd)
 
         if len(cmd_args) != 2:
-            print("[!] Usage: select [client_id]")
+            print("[!] Usage: select <client_id>")
             return None
 
         client_id = cmd_args[1]
@@ -36,6 +56,7 @@ def select_client(cmd: str) -> Optional[dict]:
 
     except Exception as e:
         print(f"[!] Error: {e}")
+        return None
 
 
 def unselect_client():
@@ -61,40 +82,56 @@ def get_clients():
 
 def get_help():
     help_text = """
-    Options:
-        list - list all available clients
-        select [client] - connect to a client
-        remove [client] - remove a client
-        help - display this help menu 
+    Usage:
+
+    list                     - list all connected clients
+    select <client_id>       - select a client for interaction
+    unselect                 - unselect current client
+    shell                    - open interactive shell with selected client
+    help                     - show this help
+    quit                     - exit CLI
     """
     return help_text
 
 
 def run_cli_menu():
-    switcher = {
-        "help": get_help,
-        "list": get_clients,
-    }
+    print(get_help())
 
     while True:
-        cmd = input(get_prompt()).strip()
+        try:
+            cmd = input(get_prompt()).strip().lower()
 
-        if cmd == "quit":
+            if not cmd:
+                continue
+
+            if cmd == "quit":
+                break
+
+            elif cmd == "list":
+                print(get_clients())
+
+            elif cmd == "help":
+                print(get_help())
+
+            elif cmd.startswith("select"):
+                select_client(cmd)
+
+            elif cmd == "unselect":
+                unselect_client()
+
+            elif cmd == "shell":
+                get_shell()
+
+            else:
+                print(f"[!] Unknown command: {cmd}")
+                print("Type 'help' for available commands")
+
+        except KeyboardInterrupt:
+            print("\n[*] Exiting...")
             break
-
-        if cmd == "list":
-            print(get_clients())
-
-        if cmd == "help":
-            print(get_help())
-
-        if cmd.startswith("select"):
-            select_client(cmd)
-
-        if cmd.startswith("unselect"):
-            unselect_client()
+        except Exception as e:
+            print(f"[!] CLI error: {e}")
 
 
-# test
 if __name__ == "__main__":
     run_cli_menu()

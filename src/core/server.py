@@ -33,12 +33,13 @@ def close_connection(sock):
 # подключение к клиенту
 def service_connection(sock):
     try:
-        data = sock.recv(1024)
-
-        if data:
-            print(f"[>] {data.decode(errors='ignore')}")
-        else:
-            raise ConnectionError("Client disconnected")
+        pass
+        # data = sock.recv(1024)
+        #
+        # if data:
+        #     print(f"[>] {data.decode(errors='ignore')}")
+        # else:
+        #     raise ConnectionError("Client disconnected")
 
     except Exception as e:
         print(f"[!] Client error: {e}")
@@ -77,14 +78,12 @@ def accept_connection(sock):
     client_socket.setblocking(False)
 
     try:
-        # wrap tls
         secure_client = context.wrap_socket(
             client_socket,
             server_side=True,
             do_handshake_on_connect=False,
         )
 
-        # add to selector
         selector.register(
             secure_client,
             selectors.EVENT_READ | selectors.EVENT_WRITE,
@@ -102,7 +101,7 @@ def run_server():
 
         server.bind((SERVER_ADDR, SERVER_PORT))
         server.listen()
-        print(f"[*] Server started at {SERVER_ADDR}:{SERVER_PORT}")
+        print(f"\n[*] Server started at {SERVER_ADDR}:{SERVER_PORT}")
 
         # I/O listener
         server.setblocking(False)
