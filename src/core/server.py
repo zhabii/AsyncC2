@@ -3,7 +3,7 @@ import socket
 import ssl
 import sys
 
-from core.client_pool import add_client
+from core.client_pool import add_client, remove_client_by_sock
 from config import settings
 
 selector = selectors.DefaultSelector()
@@ -15,7 +15,19 @@ KEY_PATH = settings.tls.key_path
 CERT_PATH = settings.tls.cert_path
 
 context = ssl.create_default_context(ssl.Purpose.CLIENT_AUTH)
-context.load_cert_chain(CERT_PATH, KEY_PATH)
+context.load_cert_chain(str(CERT_PATH), str(KEY_PATH))
+
+
+def close_connection(sock):
+    try:
+        selector.unregister(sock)
+    except Exception:
+        pass
+
+    try:
+        sock.close()
+    except Exception:
+        pass
 
 
 # подключение к клиенту
@@ -30,9 +42,7 @@ def service_connection(sock):
 
     except Exception as e:
         print(f"[!] Client error: {e}")
-        # clients.discard(sock)
-        selector.unregister(sock)
-        sock.close()
+        close_connection(sock)
 
 
 def handle_tls(sock):
@@ -40,8 +50,8 @@ def handle_tls(sock):
         sock.do_handshake()
         print("[+] TLS established")
 
-        # add to client pool
-        add_client(sock)
+        client_id = add_client(sock)
+        print(f"[+] Client registered: {client_id}")
 
         selector.modify(
             sock,
@@ -57,14 +67,12 @@ def handle_tls(sock):
 
     except Exception as e:
         print(f"[!] TLS handshake failed: {e}")
-        selector.unregister(sock)
-        sock.close()
+        close_connection(sock)
 
 
 def accept_connection(sock):
     client_socket, addr = sock.accept()
-
-    print("[*] Client %s:%s connected" % (addr[0], addr[1]))
+    print(f"[*] Client {addr[0]}:{addr[1]} connected")
 
     client_socket.setblocking(False)
 
@@ -85,6 +93,7 @@ def accept_connection(sock):
 
     except Exception as e:
         print(f"[+] TLS wrap error {e}")
+        close_connection(client_socket)
 
 
 def run_server():
@@ -93,7 +102,7 @@ def run_server():
 
         server.bind((SERVER_ADDR, SERVER_PORT))
         server.listen()
-        print("[*] Server started at %s:%s" % (SERVER_ADDR, SERVER_PORT))
+        print(f"[*] Server started at {SERVER_ADDR}:{SERVER_PORT}")
 
         # I/O listener
         server.setblocking(False)
