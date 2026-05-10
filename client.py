@@ -16,7 +16,7 @@ SERVER_ADDR = sys.argv[1] if len(sys.argv) > 1 else "127.0.0.1"
 SERVER_PORT = int(sys.argv[2]) if len(sys.argv) > 2 else 5000
 
 BASE_DIR = Path.resolve(Path(__file__)).parent
-PUBLIC_KEY_PATH = BASE_DIR / "crypto" / "public.key"
+PUBLIC_KEY_PATH = BASE_DIR / "crypto" / "server.pub"
 
 context = ssl.create_default_context(capath="./crypto")
 
