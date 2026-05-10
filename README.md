@@ -1,46 +1,53 @@
 # AsyncC2
 
 **AsyncC2** - это демонстрационный асинхронный мини-C2 сервер с поддержкой пула клиентских подключений, TLS-шифрованием, модулями для reverse-shell и гибридного шифрования файлов.
+
 Проект создан **исключительно в образовательных целях** в рамках моего портфолио с целью демонстрации навыков в области программирования и кибербезопасности.
+
 Данный код не предназначен для использования в реальных атаках или любых противоправных действиях.
 
 ## Быстрый старт
 
 Генерируем RSA ключи и сертификат в директорию `crypto` (используются для шифрования и TLS-handshake)
-```shell
+```bash
 openssl genrsa -out crypto/server.key 2048
 openssl rsa -in crypto/server.key -pubout -out crypto/server.pub
 openssl req -new -x509 -days 365 -key crypto/server.key -out crypto/server.crt
 ```
 
 Установить зависимости 
-```shell
+```bash
 poetry install
 ```
 
 Запустить сервер. Адрес и порт передаются через аргументы, либо задаются в `src/config.py` (по умолчанию 127.0.0.1:5000)
-```shell
+```bash
 python3 src/main.py
 python3 src/main.py 192.168.10.100 443  # с указанием адреса и порта
 ```
 
 Запустить клиент.  Адрес и порт передаются через аргументы, либо задаются в `src/config.py` (по умолчанию 127.0.0.1:5000)
-```shell
+```bash
 python3 client.py
 python3 client.py 192.168.10.100 443  # с указанием адреса и порта
 ```
 
 ## Демонстрация работ
 
-Асинхронный сервер с пулом клиентов
+### Асинхронный сервер с пулом клиентов
+![alt text](https://github.com/zhabii/AsyncC2/blob/master/media/multyclient.gif)
 
-Подключение к любому клиенту из пула через reverse shell
+### Подключение к любому клиенту из пула через reverse shell
+![alt text](https://github.com/zhabii/AsyncC2/blob/master/media/starting_shell.gif)
 
-TLS-обертка для защиты соединения
+### TLS-обертка для защиты соединения
+![alt text](https://github.com/zhabii/AsyncC2/blob/master/media/tls.gif)
 
-Демонстрационный ransom модуль 
+### Шифрование файлов 
+![alt text](https://github.com/zhabii/AsyncC2/blob/master/media/encrypt_module.gif)
 
-Демонстрационный decrypt модуль
+### Расшифровка файлов
+![alt text](https://github.com/zhabii/AsyncC2/blob/master/media/decrypt.gif)
 
 ## Отказ от ответственности
 
