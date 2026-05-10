@@ -3,7 +3,7 @@ import socket
 import ssl
 import sys
 
-from core.client_pool import add_client, remove_client_by_sock, list_clients
+from core.client_pool import add_client
 from config import settings
 
 selector = selectors.DefaultSelector()
@@ -30,17 +30,9 @@ def close_connection(sock):
         pass
 
 
-# подключение к клиенту
 def service_connection(sock):
     try:
         pass
-        # data = sock.recv(1024)
-        #
-        # if data:
-        #     print(f"[>] {data.decode(errors='ignore')}")
-        # else:
-        #     raise ConnectionError("Client disconnected")
-
     except Exception as e:
         print(f"[!] Client error: {e}")
         close_connection(sock)

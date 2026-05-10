@@ -12,7 +12,7 @@ class NetworkConfig:
 
 @dataclass
 class TLSConfig:
-    directory: pathlib.Path = BASE_DIR / "certs"
+    directory: pathlib.Path = BASE_DIR / "crypto"
 
     @property
     def cert_path(self) -> pathlib.Path:
