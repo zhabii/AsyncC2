@@ -7,7 +7,7 @@ from cryptography.fernet import Fernet
 BASE_DIR = pathlib.Path(__file__).resolve().parent
 PRIVATE_KEY_PATH = "crypto/server.key"
 ENCRYPTED_KEY_PATH = "crypto/test_dir/encrypted_symmetric.bin"
-TARGET_FILE = "crypto/test_dir/file1.txt"
+TARGET_FILE = "crypto/test_dir/data.txt.encrypted"
 
 
 def main():

